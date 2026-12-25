@@ -1,0 +1,70 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash",
+      "Write",
+      "Edit",
+      "NotebookEdit",
+      "WebFetch",
+      "WebSearch",
+      "RemoteTrigger",
+      "Agent",
+      "Task",
+      "Skill",
+      "mcp__Claude_Code_Remote",
+      "mcp__claude-code-remote",
+      "mcp__bf7c680d-5fdc-5ef4-b4a0-abadb619bf0a",
+      "SearchPlugins",
+      "SuggestPluginInstall",
+      "Read(./.claude/**)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 300,
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && printf '%s  %s\\n' 32d7df0f35f6b0e46c981bc0a243c5e08d5a111bafaf965b676c24e4011eddd6 .claude/hooks/entry.py | sha256sum -c --status && /usr/bin/python3 -I .claude/hooks/entry.py"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 10,
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && printf '%s  %s\\n' 96eddee07ccb9c5de8bc0945ef5b1844aa2e093078a6b416b642ec2b17baebd3 .claude/hooks/gate.py | sha256sum -c --status && /usr/bin/python3 -I .claude/hooks/gate.py pre || exit 2"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 10,
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && printf '%s  %s\\n' 96eddee07ccb9c5de8bc0945ef5b1844aa2e093078a6b416b642ec2b17baebd3 .claude/hooks/gate.py | sha256sum -c --status && /usr/bin/python3 -I .claude/hooks/gate.py post || true"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 60,
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && printf '%s  %s\\n' bc9fd63f73fe8741bd558775b4f2343ce3349aaefacb22d9dab478459366682d .claude/hooks/check.py | sha256sum -c --status && /usr/bin/python3 -I .claude/hooks/check.py"
+          }
+        ]
+      }
+    ]
+  }
+}
